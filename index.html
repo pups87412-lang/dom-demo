@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>ДОМ — Кондитерская Галины Роговой</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --pearl: #F8F6F2; --espresso: #3B2F2F; --caramel: #C19A6B; --text-soft: #7A7670; --white: #FFFFFF; --radius: 20px; --shadow: 0 8px 32px rgba(59, 47, 47, 0.06); }
+    body { font-family: 'Inter', sans-serif; background: var(--pearl); color: var(--espresso); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+
+    /* Анимации фона */
+    .liquid-silver { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 100% 80% at 20% 10%, rgba(184, 181, 174, 0.28), transparent 60%), radial-gradient(ellipse 90% 70% at 80% 30%, rgba(232, 230, 225, 0.45), transparent 60%); animation: silverFlow 11s infinite alternate; }
+    @keyframes silverFlow { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.1) translate(-3%, 2%); opacity: 1; } }
+
+    /* Шапка */
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(248, 246, 242, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(184, 181, 174, 0.25); padding: 10px 20px; transition: all 0.3s; }
+    .nav-wrap { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; position: relative; height: 60px; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; letter-spacing: 2px; }
+    .nav-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; }
+    .nav-center a { font-size: 0.95rem; color: var(--text-soft); font-weight: 500; position: relative; padding-bottom: 4px; white-space: nowrap; }
+    .nav-center a.active, .nav-center a:hover { color: var(--espresso); }
+    .nav-center a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--caramel); transition: 0.3s; }
+    .nav-center a.active::after, .nav-center a:hover::after { width: 100%; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-nav { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; transition: 0.3s; }
+    .auth-btn { background: var(--espresso); color: var(--white); }
+    .cart-btn { background: var(--white); border: 1px solid rgba(193, 154, 107, 0.4); gap: 6px; color: var(--espresso); }
+    .cart-count { display: none; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+    .cart-count.visible { display: inline-block; }
+
+    /* Бургер */
+    .burger { display: none; flex-direction: column; gap: 5px; padding: 8px; z-index: 200; }
+    .burger span { width: 24px; height: 2px; background: var(--espresso); transition: 0.3s; border-radius: 2px; }
+    .burger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.active span:nth-child(2) { opacity: 0; }
+    .burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu { position: fixed; top: 0; right: -100%; width: 78%; max-width: 340px; height: 100vh; background: var(--pearl); z-index: 150; padding: 90px 32px 32px; transition: right 0.4s; display: flex; flex-direction: column; gap: 8px; box-shadow: -10px 0 40px rgba(0,0,0,0.1); }
+    .mobile-menu.open { right: 0; }
+    .mobile-menu a { font-family: 'Playfair Display', serif; font-size: 1.4rem; padding: 14px 0; border-bottom: 1px solid rgba(193, 154, 107, 0.2); }
+    .mobile-auth-btn { margin-top: 24px; padding: 16px; background: var(--espresso); color: var(--white) !important; border-radius: 50px; text-align: center; font-family: 'Inter', sans-serif; font-size: 1rem !important; }
+    .overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.4); backdrop-filter: blur(4px); z-index: 140; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    /* Главная */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 120px 20px 60px; position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(1.8rem, 6vw, 4.5rem); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; word-wrap: break-word; max-width: 100%; line-height: 1.2; }
+    .hero-author { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1rem, 3.5vw, 1.6rem); color: var(--caramel); margin-bottom: 25px; letter-spacing: 1px; }
+    .hero p { font-size: clamp(0.95rem, 2.5vw, 1.2rem); color: var(--text-soft); max-width: 600px; margin-bottom: 40px; line-height: 1.8; padding: 0 10px; }
+    .btn { display: inline-block; padding: 16px 40px; background: var(--espresso); color: var(--white); border-radius: 50px; font-size: 1.1rem; font-weight: 600; transition: transform 0.3s; }
+    .btn:hover { transform: translateY(-3px); background: #2A2121; }
+
+    /* Секции */
+    .section { padding: 80px 20px; text-align: center; position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+    .section h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 30px; }
+    .philosophy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 40px; }
+    .philosophy-card { background: var(--white); padding: 30px; border-radius: 20px; box-shadow: var(--shadow); }
+    .philosophy-card h3 { font-size: 1.3rem; margin-bottom: 15px; color: var(--caramel); }
+    .philosophy-card p { font-size: 0.95rem; }
+    
+    .contacts-section { background: var(--espresso); color: var(--white); padding: 60px 20px; text-align: center; position: relative; z-index: 1; }
+    .contacts-section h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 20px; }
+    .contacts-section p { font-size: clamp(0.95rem, 2vw, 1.1rem); margin-bottom: 10px; opacity: 0.8; }
+    .contacts-section a { color: var(--caramel); }
+
+    /* Меню */
+    #menu-section { display: none; padding-top: 100px; min-height: 100vh; position: relative; z-index: 1; }
+    #menu-section.active { display: block; }
+    .controls-bar { padding: 20px 0; margin-bottom: 40px; }
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; padding: 0 10px; }
+    .filter-btn { padding: 10px 18px; border-radius: 50px; background: var(--white); border: 1px solid rgba(193, 154, 107, 0.2); font-size: 0.85rem; transition: 0.3s; white-space: nowrap; }
+    .filter-btn.active { background: var(--espresso); color: var(--white); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 0 10px; }
+    .card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    .card-emoji { font-size: 2.5rem; margin-bottom: 12px; }
+    .card-title { font-size: 1.1rem; margin-bottom: 8px; }
+    .card-desc { color: var(--text-soft); font-size: 0.85rem; flex: 1; margin-bottom: 20px; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .card-price { font-size: 1.2rem; font-weight: 600; color: var(--caramel); }
+    .btn-add { background: var(--pearl); padding: 8px 16px; border-radius: 50px; font-weight: 600; font-size: 0.8rem; transition: 0.3s; }
+    .btn-add:hover { background: var(--espresso); color: var(--white); }
+
+    /* Корзина */
+    .cart-sidebar { position: fixed; top: 0; right: -100%; width: 100%; max-width: 440px; height: 100vh; background: var(--white); z-index: 1000; transition: right 0.4s; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,0.1); }
+    .cart-sidebar.open { right: 0; }
+    .cart-header { padding: 24px; border-bottom: 1px solid rgba(193, 154, 107, 0.2); display: flex; justify-content: space-between; align-items: center; }
+    .close-cart { font-size: 1.5rem; cursor: pointer; }
+    .cart-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .cart-item { padding: 16px 0; border-bottom: 1px solid rgba(193, 154, 107, 0.2); }
+    .cart-item-name { font-weight: 600; }
+    .cart-item-price { color: var(--caramel); font-weight: 600; }
+    .cart-actions { display: flex; gap: 12px; margin-top: 8px; }
+    .remove-item { font-size: 0.8rem; cursor: pointer; color: #EB5757; }
+    .cart-footer { padding: 24px; border-top: 1px solid rgba(193, 154, 107, 0.2); background: var(--pearl); }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; }
+    .btn-checkout { width: 100%; padding: 16px; background: var(--caramel); color: var(--white); border-radius: 50px; font-size: 1.1rem; font-weight: 600; }
+
+    /* Уведомление */
+    .toast-overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.5); backdrop-filter: blur(8px); z-index: 1200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.4s; padding: 20px; }
+    .toast-overlay.show { opacity: 1; pointer-events: auto; }
+    .toast-box { background: var(--white); border-radius: 24px; padding: 32px; width: 100%; max-width: 400px; text-align: center; }
+    .toast-btn-primary { width: 100%; padding: 14px; background: var(--espresso); color: var(--white); border-radius: 50px; font-weight: 600; margin-top: 10px; }
+
+    /* Медиа-запросы для телефонов */
+    @media (max-width: 1024px) { 
+      .nav-center { display: none; } 
+      .burger { display: flex; } 
+      .auth-btn { display: none; } 
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.9rem; }
+      .hero p { font-size: 0.95rem; }
+      .btn { padding: 14px 30px; font-size: 1rem; }
+      .section { padding: 60px 15px; }
+      .grid { grid-template-columns: 1fr; }
+      .filters { justify-content: flex-start; overflow-x: auto; padding-bottom: 10px; }
+      .filter-btn { font-size: 0.8rem; padding: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-silver"></div>
+
+  <!-- Шапка -->
+  <header id="main-header">
+    <div class="nav-wrap">
+      <a href="#" class="logo" onclick="showPage('home')">ДОМ</a>
+      <nav class="nav-center">
+        <a href="#" onclick="showPage('home')" id="nav-home" class="active">Главная</a>
+        <a href="#" onclick="showPage('menu')" id="nav-menu">Меню</a>
+        <a href="#">Доставка</a>
+        <a href="#">Отзывы</a>
+        <a href="#">FAQ</a>
+        <a href="#contacts" onclick="showPage('home')">Контакты</a>
+      </nav>
+      <div class="nav-right">
+        <button class="btn-nav auth-btn">Войти</button>
+        <button class="btn-nav cart-btn" id="cartOpen"><span>Корзина</span><span class="cart-count" id="cartCount"></span></button>
+        <button class="burger" id="burger"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="overlay" id="overlay"></div>
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="#" onclick="showPage('home')">Главная</a>
+    <a href="#" onclick="showPage('menu')">Меню</a>
+    <a href="#">Доставка</a>
+    <a href="#">Отзывы</a>
+    <a href="#">FAQ</a>
+    <a href="#contacts" onclick="showPage('home')">Контакты</a>
+    <a href="#" class="mobile-auth-btn">Войти</a>
+  </nav>
+
+  <!-- Главная страница -->
+  <div id="home-page">
+    <section class="hero">
+      <h1>Кондитерская ДОМ</h1>
+      <div class="hero-author">Галины Роговой</div>
+      <p>Премиальные десерты, торты на заказ и атмосфера уюта в самом сердце Барнаула.</p>
+      <a href="#" class="btn" onclick="showPage('menu')">Смотреть меню</a>
+    </section>
+
+    <section class="section" id="philosophy">
+      <h2>Наша философия</h2>
+      <div class="philosophy-grid">
+        <div class="philosophy-card">
+          <h3>Только натуральное</h3>
+          <p>Мы используем только свежие сливки, настоящее масло и лучшие ингредиенты. Никаких заменителей.</p>
+        </div>
+        <div class="philosophy-card">
+          <h3>Ручная работа</h3>
+          <p>Каждый торт и десерт создается вручную нашими кондитерами с любовью к деталям.</p>
+        </div>
+        <div class="philosophy-card">
+          <h3>Уют и забота</h3>
+          <p>Наша кондитерская — это место, где хочется остаться, попробовать авторский кофе и насладиться моментом.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contacts-section" id="contacts">
+      <h2>Ждем вас в гости</h2>
+      <p>г. Барнаул, ул. Энтузиастов, 59</p>
+      <p>+7 (913) 221-89-80</p>
+      <p>Пн-Пт: 08:00–21:00, Сб-Вс: 09:00–21:00</p>
+      <p>Почта: <a href="mailto:candy.domgr@gmail.com">candy.domgr@gmail.com</a></p>
+    </section>
+  </div>
+
+  <!-- Страница Меню -->
+  <div id="menu-section">
+    <div class="section">
+      <h2 style="font-size: clamp(2rem, 6vw, 3rem); text-transform: uppercase; margin-bottom: 30px;">Меню</h2>
+      <div class="controls-bar">
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">Всё меню</button>
+          <button class="filter-btn" data-filter="cakes">Торты</button>
+          <button class="filter-btn" data-filter="bento">Бенто</button>
+          <button class="filter-btn" data-filter="desserts">Десерты</button>
+          <button class="filter-btn" data-filter="drinks">Напитки</button>
+        </div>
+      </div>
+      <div class="grid" id="menuGrid"></div>
+    </div>
+  </div>
+
+  <!-- Корзина -->
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header"><h3>Ваша корзина</h3><span class="close-cart" id="closeCart">✕</span></div>
+    <div class="cart-body"><div id="cartItemsContainer"><p style="text-align:center;">Корзина пуста</p></div></div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-total"><span>Итого:</span><span id="cartTotal">0 ₽</span></div>
+      <button class="btn-checkout" id="checkoutBtn">Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- Уведомление -->
+  <div class="toast-overlay" id="toastOverlay">
+    <div class="toast-box">
+      <h2 id="toastTitle">Товар добавлен!</h2>
+      <p>Что делаем дальше?</p>
+      <button class="toast-btn-primary" onclick="closeToast()">Отлично</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, category: 'cakes', emoji: '🎂', title: 'Торт на заказ', price: 2500, desc: 'Минимальный заказ от 2 кг. Начинка на выбор.' },
+      { id: 2, category: 'cakes', emoji: '💣', title: 'Торт БОМБА', price: 5500, desc: 'Вес ~1.8-1.9кг. В подарок молоточек.' },
+      { id: 3, category: 'bento', emoji: '🍰', title: 'Бенто торт', price: 1500, desc: 'Мини 500гр. Идеальный подарок.' },
+      { id: 4, category: 'desserts', emoji: '🥭', title: 'Пирожное Манго', price: 400, desc: 'Нежное пирожное с тропическим вкусом.' },
+      { id: 5, category: 'desserts', emoji: '🍫', title: 'Дубайский шоколад', price: 650, desc: 'Плитка 70гр.' },
+      { id: 6, category: 'drinks', emoji: '🧋', title: 'Бабл-ти Баунти', price: 320, desc: 'Кокосовый крем и молочный шоколад.' },
+      { id: 7, category: 'drinks', emoji: '☕', title: 'Капучино', price: 200, desc: 'Классический кофейный напиток.' }
+    ];
+
+    let cart = [];
+
+    function showPage(page) {
+      document.getElementById('home-page').style.display = page === 'home' ? 'block' : 'none';
+      document.getElementById('menu-section').style.display = page === 'menu' ? 'block' : 'none';
+      
+      document.getElementById('nav-home').classList.toggle('active', page === 'home');
+      document.getElementById('nav-menu').classList.toggle('active', page === 'menu');
+      
+      window.scrollTo(0, 0);
+      closeMobileMenu();
+    }
+
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('overlay');
+
+    burger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.contains('open');
+      burger.classList.toggle('active', !isOpen);
+      mobileMenu.classList.toggle('open', !isOpen);
+      overlay.classList.toggle('show', !isOpen);
+    });
+
+    function closeMobileMenu() {
+      burger.classList.remove('active');
+      mobileMenu.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+    overlay.addEventListener('click', closeMobileMenu);
+
+    function renderProducts(filter = 'all') {
+      const grid = document.getElementById('menuGrid');
+      const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <div class="card-emoji">${p.emoji}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-bottom">
+            <div class="card-price">${p.price} ₽</div>
+            <button class="btn-add" onclick="addToCart(${p.id})">Добавить</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        renderProducts(e.target.dataset.filter);
+      });
+    });
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) { existing.qty += 1; } 
+      else { cart.push({ ...product, qty: 1 }); }
+      updateCart();
+      document.getElementById('toastTitle').textContent = 'Товар добавлен!';
+      document.getElementById('toastOverlay').classList.add('show');
+    }
+
+    function updateCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const footer = document.getElementById('cartFooter');
+      const totalEl = document.getElementById('cartTotal');
+      const countEl = document.getElementById('cartCount');
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      if (totalItems > 0) { countEl.textContent = totalItems; countEl.classList.add('visible'); } 
+      else { countEl.textContent = ''; countEl.classList.remove('visible'); }
+
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="text-align:center;">Корзина пуста</p>';
+        footer.style.display = 'none';
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = cart.map((item, index) => {
+        total += item.price * item.qty;
+        return `
+          <div class="cart-item">
+            <div class="cart-item-name">${item.title} <span style="color:#999;">x${item.qty}</span></div>
+            <div class="cart-item-price">${item.price * item.qty} ₽</div>
+            <div class="cart-actions">
+              <button class="remove-item" onclick="removeFromCart(${index})">Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.textContent = total + ' ₽';
+      footer.style.display = 'block';
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    document.getElementById('cartOpen').onclick = () => document.getElementById('cartSidebar').classList.add('open');
+    document.getElementById('closeCart').onclick = () => document.getElementById('cartSidebar').classList.remove('open');
+    
+    document.getElementById('checkoutBtn').onclick = () => {
+      if (cart.length === 0) return;
+      document.getElementById('toastTitle').textContent = 'Заказ оформлен! Сумма: ' + document.getElementById('cartTotal').textContent;
+      document.getElementById('toastOverlay').classList.add('show');
+      cart = [];
+      updateCart();
+      document.getElementById('cartSidebar').classList.remove('open');
+    };
+
+    function closeToast() {
+      document.getElementById('toastOverlay').classList.remove('show');
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
